@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/toolkit.svg" width="100%" alt="Toolkit. Data: SQL, BigQuery, Metabase, Python, scikit-learn. Build: Flask, Vue, React, React Native, Supabase, Vercel. Design: Adobe Illustrator, Figma, Canva. Motion: Premiere Pro, After Effects, DaVinci Resolve."/>
+  <img src="assets/toolkit.svg" width="100%" alt="Toolkit. Data: Python, pandas, NumPy, scikit-learn, Jupyter, SQL, BigQuery, Metabase, Google Sheets, Apps Script. Build: JavaScript, TypeScript, HTML and CSS, Flask, Vue, React, React Native and Expo, Supabase, Redis and Celery, Vercel, Git. Design: Adobe Illustrator, Figma, Canva. Motion: Premiere Pro, After Effects, DaVinci Resolve."/>
 </p>
 
 <p align="center">
@@ -32,7 +32,13 @@
   <img src="assets/work-bharvi.svg" width="49%" alt="Bharvi, in progress"/>
 </p>
 
+<p align="center">
+  <img src="assets/activity.svg" width="100%" alt="GitHub activity over the last 12 months"/>
+</p>
+
 <!-- HIGHLIGHTS: add once confirmed -->
+
+<!-- Artwork is generated: python tools/art.py assets. The activity graph is redrawn daily by .github/workflows/activity.yml. -->
 
 <p align="center">
   <img src="assets/outro.svg" width="100%" alt="Let's make something."/>
