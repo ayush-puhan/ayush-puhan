@@ -14,7 +14,7 @@ ICON_DIR = Path(__file__).parent / "icons"
 OUT = Path("assets")
 
 # ---------- palette ----------
-INK = "#0D0D0F"      # artboard
+INK = "#0D1117"      # artboard (matches GitHub dark, so plates join seamlessly)
 PANEL = "#141417"
 GRID = "#19191D"
 LINE = "#2A2A30"

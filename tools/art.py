@@ -150,74 +150,134 @@ def _ink(hexcol):
     return PAPER if lum < 0.25 else hexcol
 
 
-def toolkit():
-    cols = [
-        ("DATA", [("python", "#3776AB", "Python"), ("pandas", "#150458", "pandas"), ("numpy", "#4DABCF", "NumPy"),
-                  ("scikitlearn", "#F7931E", "scikit-learn"), ("jupyter", "#F37626", "Jupyter"),
-                  ("postgresql", "#4169E1", "SQL"), ("googlebigquery", "#669DF6", "BigQuery"),
-                  ("metabase", "#509EE3", "Metabase"), ("googlesheets", "#34A853", "Google Sheets"),
-                  ("googleappsscript", "#4285F4", "Apps Script")]),
-        ("BUILD", [("javascript", "#F7DF1E", "JavaScript"), ("typescript", "#3178C6", "TypeScript"),
-                   ("html5", "#E34F26", "HTML & CSS"), ("flask", "#3BABC3", "Flask"), ("vuedotjs", "#4FC08D", "Vue"),
-                   ("react", "#61DAFB", "React"), ("expo", "#1C2024", "React Native · Expo"),
-                   ("supabase", "#3FCF8E", "Supabase"), ("redis", "#FF4438", "Redis · Celery"),
-                   ("vercel", "#000000", "Vercel"), ("git", "#F03C2E", "Git")]),
-        ("DESIGN", [("@Ai", "#FF9A00", "Adobe Illustrator"), ("figma", "#F24E1E", "Figma"), ("@Ca", "#00C4CC", "Canva"),
-                    (None, None, "UI & wireframes"), (None, None, "Brand visuals")]),
-        ("MOTION", [("@Pr", "#9999FF", "Premiere Pro"), ("@Ae", "#9999FF", "After Effects"),
-                    ("davinciresolve", "#233A51", "DaVinci Resolve"), (None, None, "Reels & short-form")]),
-    ]
-    rows = max(len(c[1]) for c in cols)
-    s = Svg(1280, 340 + rows * 36, "Toolkit and tech stack: data, build, design and motion")
+TOOLKIT = [
+    ("DATA", [("python", "#3776AB", "Python", "https://www.python.org/"),
+              ("pandas", "#150458", "pandas", "https://pandas.pydata.org/"),
+              ("numpy", "#4DABCF", "NumPy", "https://numpy.org/"),
+              ("scikitlearn", "#F7931E", "scikit-learn", "https://scikit-learn.org/"),
+              ("jupyter", "#F37626", "Jupyter", "https://jupyter.org/"),
+              ("postgresql", "#4169E1", "SQL", "https://www.postgresql.org/docs/current/sql.html"),
+              ("googlebigquery", "#669DF6", "BigQuery", "https://cloud.google.com/bigquery"),
+              ("metabase", "#509EE3", "Metabase", "https://www.metabase.com/"),
+              ("googlesheets", "#34A853", "Google Sheets", "https://workspace.google.com/products/sheets/"),
+              ("googleappsscript", "#4285F4", "Apps Script", "https://developers.google.com/apps-script")]),
+    ("BUILD", [("javascript", "#F7DF1E", "JavaScript", "https://developer.mozilla.org/en-US/docs/Web/JavaScript"),
+               ("typescript", "#3178C6", "TypeScript", "https://www.typescriptlang.org/"),
+               ("html5", "#E34F26", "HTML & CSS", "https://developer.mozilla.org/en-US/docs/Web/HTML"),
+               ("flask", "#3BABC3", "Flask", "https://flask.palletsprojects.com/"),
+               ("vuedotjs", "#4FC08D", "Vue", "https://vuejs.org/"),
+               ("react", "#61DAFB", "React", "https://react.dev/"),
+               ("expo", "#1C2024", "React Native · Expo", "https://expo.dev/"),
+               ("supabase", "#3FCF8E", "Supabase", "https://supabase.com/"),
+               ("redis", "#FF4438", "Redis · Celery", "https://redis.io/"),
+               ("vercel", "#000000", "Vercel", "https://vercel.com/"),
+               ("git", "#F03C2E", "Git", "https://git-scm.com/")]),
+    ("DESIGN", [("@Ai", "#FF9A00", "Adobe Illustrator", "https://www.adobe.com/products/illustrator.html"),
+                ("figma", "#F24E1E", "Figma", "https://www.figma.com/"),
+                ("@Ca", "#00C4CC", "Canva", "https://www.canva.com/"),
+                (None, None, "UI & wireframes", None), (None, None, "Brand visuals", None)]),
+    ("MOTION", [("@Pr", "#9999FF", "Premiere Pro", "https://www.adobe.com/products/premiere.html"),
+                ("@Ae", "#9999FF", "After Effects", "https://www.adobe.com/products/aftereffects.html"),
+                ("davinciresolve", "#233A51", "DaVinci Resolve", "https://www.blackmagicdesign.com/products/davinciresolve"),
+                (None, None, "Reels & short-form", None)]),
+]
+TILE_H = 40
+# column boundaries so tile content lines up with the 64px page margin
+COLS = [(0, 352, 64, 272), (352, 288, 0, 272), (640, 288, 0, 272), (928, 352, 0, 288)]  # start, width, pad, content
+
+
+def toolkit_head():
+    s = Svg(1280, 292, "Toolkit: data, build, design and motion")
     s.css.append(DRAW_CSS)
     s.css.append(".kf{animation:kf 3s ease-in-out infinite}@keyframes kf{0%,100%{opacity:1}50%{opacity:.35}}")
-    s.css.append(".row{animation:pop .5s ease-out both}")
-    artboard(s, grid=4000)
+    s.add(f'<rect width="1280" height="292" fill="{INK}"/>')
     section_head(s, "02", "Toolkit", "STACK  ·  APPS  ·  CRAFT")
-    cw = 276
-    for i, (h, items) in enumerate(cols):
-        x = 64 + i * (cw + 16)
-        s.add(f'<rect x="{x}" y="132" width="{cw}" height="96" fill="{PANEL}" stroke="{LINE}"/>')
-        gx, gy = x + 20, 132
+    for i, (h, items) in enumerate(TOOLKIT):
+        x = COLS[i][0] + COLS[i][2]
+        pw = COLS[i][3]
+        s.add(f'<rect x="{x}" y="132" width="{pw}" height="96" fill="{PANEL}" stroke="{LINE}"/>')
+        gx, gy, iw = x + 20, 132, pw - 40
         if h == "DATA":
             vals = [28, 46, 36, 60, 52, 72, 64]
+            bx = x + (pw - 148) / 2
             for k, v in enumerate(vals):
                 col = ACCENT if k == 5 else "#3A3A42"
-                s.add(f'<rect x="{x + 61 + k*22}" y="{gy+80-v}" width="14" height="{v}" fill="{col}"/>')
+                s.add(f'<rect x="{bx + k*22:.1f}" y="{gy+80-v}" width="14" height="{v}" fill="{col}"/>')
         elif h == "BUILD":
             s.text(gx, gy + 62, "{ }", MONO, 40, DIM)
-            s.text(gx + 82, gy + 44, "flask run", MONO, 13, SUB)
-            s.text(gx + 82, gy + 66, "→ ready on :5000", MONO, 13, "#4FC27E")
+            s.text(gx + 78, gy + 44, "flask run", MONO, 13, SUB)
+            s.text(gx + 78, gy + 66, "→ ready on :5000", MONO, 13, "#4FC27E")
         elif h == "DESIGN":
-            p = f"M{gx} {gy+72}C{gx+50} {gy+72} {gx+60} {gy+24} {gx+118} {gy+24}S{gx+190} {gy+66} {gx+236} {gy+50}"
+            m = iw / 2
+            p = f"M{gx} {gy+72}C{gx+46} {gy+72} {gx+54} {gy+24} {gx+m} {gy+24}S{gx+iw-30} {gy+66} {gx+iw} {gy+50}"
             s.add(f'<path class="draw" pathLength="1" d="{p}" fill="none" stroke="{SEL}" stroke-width="1.5"/>')
-            handle(s, gx + 118, gy + 24, gx + 76, gy + 24)
-            handle(s, gx + 118, gy + 24, gx + 160, gy + 24)
+            handle(s, gx + m, gy + 24, gx + m - 40, gy + 24)
+            handle(s, gx + m, gy + 24, gx + m + 40, gy + 24)
             anchor(s, gx, gy + 72)
-            anchor(s, gx + 118, gy + 24, True)
-            anchor(s, gx + 236, gy + 50)
+            anchor(s, gx + m, gy + 24, True)
+            anchor(s, gx + iw, gy + 50)
         elif h == "MOTION":
-            s.add(f'<path d="M{gx} {gy+66}H{gx+236}" stroke="{LINE}"/>')
-            ease = f"M{gx} {gy+66}C{gx+70} {gy+66} {gx+90} {gy+18} {gx+236} {gy+18}"
+            s.add(f'<path d="M{gx} {gy+66}H{gx+iw}" stroke="{LINE}"/>')
+            ease = f"M{gx} {gy+66}C{gx+64} {gy+66} {gx+84} {gy+18} {gx+iw} {gy+18}"
             s.add(f'<path class="draw" pathLength="1" d="{ease}" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>')
-            for k, kx in enumerate([0, 118, 236]):
+            for k, kx in enumerate([0, iw / 2, iw]):
                 cx, cy = gx + kx, gy + 82
                 s.add(f'<path class="kf" style="animation-delay:{k*.4}s" d="M{cx} {cy-6}L{cx+6} {cy}L{cx} {cy+6}L{cx-6} {cy}Z" fill="{PAPER if k != 1 else ACCENT}"/>')
         s.text(x, 268, h, MONO, 12, ACCENT, tracking=2)
-        s.text(x + cw, 268, f"{len(items):02d}", MONO, 12, DIM, anchor="end")
-        s.add(f'<path d="M{x} 280H{x+cw}" stroke="{LINE}"/>')
-        for j, (slug, col, name) in enumerate(items):
-            y = 312 + j * 36
-            s.add(f'<g class="row" style="animation-delay:{.1 + j*.05 + i*.08:.2f}s">')
-            if slug is None:
-                s.add(f'<path d="M{x+4} {y-6}H{x+16}" stroke="{DIM}" stroke-width="1.5"/>')
-            elif slug.startswith("@"):
-                monogram(s, x, y - 17, 22, slug[1:], col)
+        s.text(x + pw, 268, f"{len(items):02d}", MONO, 12, DIM, anchor="end")
+        s.add(f'<path d="M{x} 280H{x+pw}" stroke="{LINE}"/>')
+    return s.save("toolkit-head.svg")
+
+
+def tool_tile(ci, slug, col, name, url, last=False):
+    _, tw, pad, cw = COLS[ci]
+    h = TILE_H + (24 if last else 0)
+    s = Svg(tw, h, name)
+    s.add(f'<rect width="{tw}" height="{h}" fill="{INK}"/>')
+    x, y = pad, 27
+    if slug is None:
+        s.add(f'<path d="M{x+4} {y-6}H{x+16}" stroke="{DIM}" stroke-width="1.5"/>')
+    elif slug.startswith("@"):
+        monogram(s, x, y - 17, 22, slug[1:], col)
+    else:
+        icon(s, slug, x, y - 17, 21, _ink(col))
+    s.text(x + 34, y, name, SG5, 19, PAPER if slug else SUB, tracking=-0.2)
+    if url:
+        s.text(pad + cw, y - 1, "↗", MONO, 13, DIM, anchor="end")
+    key = (slug or name).lstrip("@").lower().replace(" ", "-").replace("&", "and")
+    return s.save(f"tk-{key}{'-end' if last else ''}.svg")
+
+
+def blank_tile(ci, last=False):
+    tw = COLS[ci][1]
+    h = TILE_H + (24 if last else 0)
+    s = Svg(tw, h, "")
+    s.add(f'<rect width="{tw}" height="{h}" fill="{INK}"/>')
+    return s.save(f"tk-blank-{tw}{'-end' if last else ''}.svg")
+
+
+def toolkit():
+    """Builds the toolkit header and one tile per tool; returns the README HTML for it."""
+    toolkit_head()
+    rows = max(len(c[1]) for c in TOOLKIT)
+    html = ['<p align="center">',
+            '  <a><img src="assets/toolkit-head.svg" width="100%" alt="Toolkit: data, build, design and motion"/></a>']
+    for r in range(rows):
+        last = r == rows - 1
+        cells = []
+        for ci, (_, items) in enumerate(TOOLKIT):
+            pct = f"{COLS[ci][1] / 12.8:g}%"
+            if r < len(items):
+                slug, col, name, url = items[r]
+                f = tool_tile(ci, slug, col, name, url, last).name
+                img = f'<img src="assets/{f}" width="{pct}" alt="{esc(name)}"/>'
+                cells.append(f'<a href="{url}">{img}</a>' if url else f"<a>{img}</a>")
             else:
-                icon(s, slug, x, y - 17, 21, _ink(col))
-            s.text(x + 34, y, name, SG5, 19, PAPER if slug else SUB, tracking=-0.2)
-            s.add('</g>')
-    return s.save("toolkit.svg")
+                f = blank_tile(ci, last).name
+                cells.append(f'<a><img src="assets/{f}" width="{pct}" alt=""/></a>')
+        html.append("  " + "".join(cells))
+    html.append("</p>")
+    return "\n".join(html)
 
 
 # =====================================================================
@@ -389,7 +449,9 @@ if __name__ == "__main__":
     OUT = design.OUT
     hero()
     about()
-    toolkit()
+    tk = toolkit()
+    tpl = Path(__file__).parent / "README.template.md"
+    (OUT.parent / "README.md").write_text(tpl.read_text().replace("{{TOOLKIT}}", tk))
     header("work.svg", "03", "Selected work", "CASE FILES  ·  2024 – 2026")
     button("btn-linkedin.svg", "LinkedIn", "CONNECT ↗", accent=True)
     button("btn-email.svg", "Email", "SAY HI ↗")
