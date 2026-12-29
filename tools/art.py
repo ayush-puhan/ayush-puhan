@@ -261,7 +261,7 @@ def toolkit():
     toolkit_head()
     rows = max(len(c[1]) for c in TOOLKIT)
     html = ['<p align="center">',
-            '  <a><img src="assets/toolkit-head.svg" width="100%" alt="Toolkit: data, build, design and motion"/></a>']
+            '  <picture><img src="assets/toolkit-head.svg" width="100%" alt="Toolkit: data, build, design and motion"/></picture>']
     for r in range(rows):
         last = r == rows - 1
         cells = []
@@ -271,10 +271,10 @@ def toolkit():
                 slug, col, name, url = items[r]
                 f = tool_tile(ci, slug, col, name, url, last).name
                 img = f'<img src="assets/{f}" width="{pct}" alt="{esc(name)}"/>'
-                cells.append(f'<a href="{url}">{img}</a>' if url else f"<a>{img}</a>")
+                cells.append(f'<a href="{url}">{img}</a>' if url else f"<picture>{img}</picture>")
             else:
                 f = blank_tile(ci, last).name
-                cells.append(f'<a><img src="assets/{f}" width="{pct}" alt=""/></a>')
+                cells.append(f'<picture><img src="assets/{f}" width="{pct}" alt=""/></picture>')
         html.append("  " + "".join(cells))
     html.append("</p>")
     return "\n".join(html)
